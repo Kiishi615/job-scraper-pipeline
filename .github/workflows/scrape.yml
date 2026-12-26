@@ -8,6 +8,10 @@ on:
     - cron: '0 15 * * *'
   workflow_dispatch:  # Manual trigger button in GitHub UI
 
+concurrency:
+  group: job-scraper-main
+  cancel-in-progress: false
+
 jobs:
   scrape:
     runs-on: ubuntu-24.04
@@ -21,7 +25,10 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data/
-          key: scraper-data
+          key: scraper-data-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            scraper-data-
+            scraper-data
 
       - name: Create data directory
         run: mkdir -p data
@@ -58,7 +65,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: data/
-          key: scraper-data-${{ github.run_id }}
+          key: scraper-data-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Upload logs as artifact
         if: always()
