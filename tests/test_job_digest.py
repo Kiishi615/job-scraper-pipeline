@@ -46,7 +46,7 @@ class DigestTests(unittest.TestCase):
         self.assertEqual(kwargs["max_completion_tokens"], 220)
 
     def test_real_sdk_serializes_luna_request_without_network(self):
-        import httpx
+        import httpx2 as httpx
         from openai import OpenAI
         requests = []
         def transport(request):
