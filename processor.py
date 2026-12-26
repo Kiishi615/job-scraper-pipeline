@@ -42,7 +42,7 @@ def processor(jobs_file):
     formatted_file = config.get("pipeline", "formatted_file", fallback="formatted.json")
 
     try:
-        model = init_chat_model(model="gpt-5-mini")
+        model = init_chat_model(model="gpt-6-luna", model_provider="openai", reasoning_effort="none")
     except Exception as e:
         logger.error(f"Failed to initialize chat model — {e}")
         raise
