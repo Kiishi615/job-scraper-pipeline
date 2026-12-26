@@ -55,25 +55,27 @@ def run(sources=None):
             # Continue to next scraper instead of killing the pipeline
 
     if not files:
-        raise RuntimeError("All scrapers failed — nothing to merge")
+        logger.error("All scrapers failed — nothing to merge. Aborting pipeline.")
+        return
 
     try:
         merge(files)
     except Exception as e:
-        logger.error("Merge failed (%s)", type(e).__name__)
-        raise
+        logger.error(f"Merge failed — {e}", exc_info=True)
+        return
 
     try:
         processor(merged_file)
     except Exception as e:
-        logger.error("Processor failed (%s)", type(e).__name__)
-        raise
+        logger.error(f"Processor failed — {e}", exc_info=True)
+        return
 
     try:
         notifier()
     except Exception as e:
-        logger.error("Notifier failed (%s)", type(e).__name__)
-        raise
+        logger.error(f"Notifier failed — {e}", exc_info=True)
+        # Data is already saved, so this is non-fatal
+        logger.info("Scraping and processing completed, but notifications failed")
 
 if __name__ == "__main__":
     _setup_logging()
